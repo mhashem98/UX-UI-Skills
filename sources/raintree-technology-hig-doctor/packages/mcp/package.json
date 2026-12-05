@@ -1,0 +1,45 @@
+{
+  "name": "hig-mcp",
+  "version": "0.2.4",
+  "mcpName": "io.github.raintree-technology/hig-doctor",
+  "description": "MCP server for Apple HIG search, lookup, and source audits",
+  "type": "module",
+  "bin": {
+    "hig-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/raintree-technology/hig-doctor.git",
+    "directory": "packages/mcp"
+  },
+  "homepage": "https://github.com/raintree-technology/hig-doctor/tree/main/packages/mcp#readme",
+  "bugs": {
+    "url": "https://github.com/raintree-technology/hig-doctor/issues"
+  },
+  "scripts": {
+    "start": "bun src/index.ts",
+    "build": "esbuild src/index.ts --bundle --platform=node --target=node22 --format=esm --outfile=dist/index.js --alias:@raintree-technology/hig-doctor-core=../core/src/index.ts --external:typescript --banner:js=\"#!/usr/bin/env node\" && bun run bundle:skills",
+    "bundle:skills": "rm -rf dist/skills && cp -R ../../skills dist/skills",
+    "prepublishOnly": "bun run build",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "optionalDependencies": {
+    "typescript": "^5.9.3"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "@types/bun": "^1.3.3",
+    "@types/node": "^20",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.9.3"
+  }
+}

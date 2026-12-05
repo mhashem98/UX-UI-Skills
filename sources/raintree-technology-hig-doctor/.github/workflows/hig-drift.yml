@@ -1,0 +1,57 @@
+name: HIG drift detection
+
+env:
+  # Telemetry off for every tool the jobs run (ENGINEERING-TOOL-TELEMETRY).
+  DO_NOT_TRACK: "1"
+  GH_TELEMETRY: "0"
+  NEXT_TELEMETRY_DISABLED: "1"
+  TURBO_TELEMETRY_DISABLED: "1"
+  MISE_LOCKED: "1"
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: ${{ github.workflow }}
+
+jobs:
+  detect-drift:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+
+      - uses: jdx/mise-action@5228313ee0372e111a38da051671ca30fc5a96db
+        with:
+          version: 2026.7.1
+          install: true
+          cache: true
+
+      # Keeps one open "HIG drift report" issue in sync: created or updated on
+      # drift, closed when the live HIG matches the snapshot again.
+      - name: Sync drift issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -uo pipefail
+          TITLE="HIG drift report"
+          bun scripts/hig-drift.ts --check --markdown > body.md
+          STATUS=$?
+          [ "$STATUS" -le 1 ] || exit "$STATUS"
+          EXISTING=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number,title \
+            --jq ".[] | select(.title == \"$TITLE\") | .number" | head -1)
+          if [ "$STATUS" -eq 0 ]; then
+            [ -z "$EXISTING" ] || gh issue close "$EXISTING" --comment "The live HIG matches the snapshot again."
+          elif [ -n "$EXISTING" ]; then
+            gh issue edit "$EXISTING" --body-file body.md
+          else
+            gh issue create --title "$TITLE" --body-file body.md
+          fi

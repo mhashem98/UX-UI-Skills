@@ -1,0 +1,22 @@
+{
+  "name": "mobile-taste-skill",
+  "description": "Anti-slop design suite for React Native / Expo apps: build, plan navigation, create a design system, audit, and redesign",
+  "version": "0.2.0",
+  "author": {
+    "name": "Draftbit",
+    "email": "hello@draftbit.com"
+  },
+  "homepage": "https://github.com/draftbit/mobile-taste-skill",
+  "repository": "https://github.com/draftbit/mobile-taste-skill",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "react-native",
+    "expo",
+    "mobile",
+    "design",
+    "taste",
+    "ui",
+    "navigation"
+  ]
+}

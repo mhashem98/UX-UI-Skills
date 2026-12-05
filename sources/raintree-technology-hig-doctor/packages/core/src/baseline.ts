@@ -1,0 +1,105 @@
+// Baselines: snapshot existing concerns so CI fails only on new ones.
+//
+// A baseline maps finding fingerprints to occurrence counts. Fingerprints use
+// ruleId + file + normalized line content (never line numbers), so unrelated
+// edits that shift code around don't resurrect baselined findings. When the
+// same rule matches identical content several times in one file, the count
+// absorbs that many occurrences; extras above the count are NEW findings.
+import { readFile, writeFile } from "node:fs/promises";
+import { isAbsolute, join, resolve } from "node:path";
+import type { PatternMatch } from "./patterns";
+
+export const BASELINE_FILENAME = ".hig-baseline.json";
+
+export interface Baseline {
+  version: 1;
+  /** ISO date the baseline was written. Informational only. */
+  generated: string;
+  /** fingerprint → number of tolerated occurrences */
+  findings: Record<string, number>;
+}
+
+export function baselineKey(match: PatternMatch): string {
+  // Whitespace-insensitive content so reformatting doesn't break the match.
+  const content = match.lineContent.replace(/\s+/g, " ").trim();
+  return `${match.ruleId}\0${match.file.replace(/\\/g, "/")}\0${content}`;
+}
+
+/** Build a baseline from current findings (concerns only). */
+export function createBaseline(matches: PatternMatch[], generated: string): Baseline {
+  const findings: Record<string, number> = {};
+  for (const match of matches) {
+    if (match.type !== "concern") continue;
+    const key = baselineKey(match);
+    findings[key] = (findings[key] ?? 0) + 1;
+  }
+  return { version: 1, generated, findings };
+}
+
+export interface BaselineApplication {
+  kept: PatternMatch[];
+  /** Concerns absorbed by the baseline. */
+  baselined: number;
+  /** Baseline entries (by occurrence) that no longer match anything — fixed or moved. */
+  stale: number;
+}
+
+/** Filter matches against a baseline. Non-concern matches always pass through. */
+export function applyBaseline(matches: PatternMatch[], baseline: Baseline): BaselineApplication {
+  const remaining = new Map<string, number>(Object.entries(baseline.findings));
+  const kept: PatternMatch[] = [];
+  let baselined = 0;
+  for (const match of matches) {
+    if (match.type === "concern") {
+      const key = baselineKey(match);
+      const left = remaining.get(key) ?? 0;
+      if (left > 0) {
+        remaining.set(key, left - 1);
+        baselined++;
+        continue;
+      }
+    }
+    kept.push(match);
+  }
+  let stale = 0;
+  for (const left of remaining.values()) stale += left;
+  return { kept, baselined, stale };
+}
+
+export function parseBaseline(raw: string, sourcePath: string): Baseline {
+  let json: unknown;
+  try {
+    json = JSON.parse(raw);
+  } catch (err) {
+    throw new Error(`${sourcePath} is not valid JSON: ${err instanceof Error ? err.message : String(err)}`);
+  }
+  const obj = json as Partial<Baseline> | null;
+  if (obj == null || obj.version !== 1 || typeof obj.findings !== "object" || obj.findings == null) {
+    throw new Error(`${sourcePath}: not a hig-doctor baseline (expected {version: 1, findings: {...}})`);
+  }
+  for (const [key, count] of Object.entries(obj.findings)) {
+    if (typeof count !== "number" || count < 0 || !Number.isInteger(count)) {
+      throw new Error(`${sourcePath}: invalid count for ${JSON.stringify(key)}`);
+    }
+  }
+  return { version: 1, generated: typeof obj.generated === "string" ? obj.generated : "", findings: obj.findings as Record<string, number> };
+}
+
+/** Load a baseline; returns null when the default file doesn't exist. */
+export async function loadBaseline(directory: string, explicitPath?: string): Promise<{ path: string; baseline: Baseline } | null> {
+  const path = explicitPath
+    ? (isAbsolute(explicitPath) ? explicitPath : resolve(explicitPath))
+    : join(resolve(directory), BASELINE_FILENAME);
+  let raw: string;
+  try {
+    raw = await readFile(path, "utf-8");
+  } catch {
+    if (explicitPath) throw new Error(`Baseline file not found: ${path}`);
+    return null;
+  }
+  return { path, baseline: parseBaseline(raw, path) };
+}
+
+export async function writeBaseline(path: string, baseline: Baseline): Promise<void> {
+  await writeFile(path, JSON.stringify(baseline, null, 2) + "\n");
+}

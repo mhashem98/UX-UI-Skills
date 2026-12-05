@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "skipLibCheck": true,
+    "types": [
+      "node",
+      "bun"
+    ],
+    "noEmit": true
+  },
+  "include": [
+    "src"
+  ]
+}

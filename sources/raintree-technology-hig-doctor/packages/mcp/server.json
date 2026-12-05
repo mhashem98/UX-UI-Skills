@@ -1,0 +1,32 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.raintree-technology/hig-doctor",
+  "title": "HIG Doctor",
+  "description": "Apple Human Interface Guidelines search, lookup, and project audits for AI coding agents.",
+  "repository": {
+    "url": "https://github.com/raintree-technology/hig-doctor",
+    "source": "github",
+    "id": "1154000512",
+    "subfolder": "packages/mcp"
+  },
+  "version": "0.2.4",
+  "websiteUrl": "https://github.com/raintree-technology/hig-doctor/tree/main/packages/mcp#readme",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "hig-mcp",
+      "version": "0.2.4",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "HIG_SKILLS_DIR",
+          "description": "Optional path to a different skills directory. The package bundles the HIG skills corpus.",
+          "format": "filepath",
+          "isRequired": false
+        }
+      ]
+    }
+  ]
+}

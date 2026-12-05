@@ -1,0 +1,29 @@
+{
+  "name": "mobile-taste-skill",
+  "description": "Mobile design taste for Claude Code: React Native / Expo screens, navigation, and motion that don't look AI-generated",
+  "owner": {
+    "name": "Draftbit",
+    "email": "hello@draftbit.com"
+  },
+  "plugins": [
+    {
+      "name": "mobile-taste-skill",
+      "description": "Anti-slop design suite for React Native / Expo: build (mobile-taste), plan navigation (mobile-nav-plan), create a design system (mobile-design-system), audit (mobile-design-review), and redesign (mobile-redesign-screen, mobile-redesign-app)",
+      "version": "0.2.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/mobile-taste",
+        "./skills/mobile-nav-plan",
+        "./skills/mobile-design-system",
+        "./skills/mobile-design-review",
+        "./skills/mobile-redesign-screen",
+        "./skills/mobile-redesign-app"
+      ],
+      "author": {
+        "name": "Draftbit",
+        "email": "hello@draftbit.com"
+      }
+    }
+  ]
+}

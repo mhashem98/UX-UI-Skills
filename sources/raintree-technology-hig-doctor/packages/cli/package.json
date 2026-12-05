@@ -1,0 +1,51 @@
+{
+  "name": "hig-doctor",
+  "version": "2.1.0",
+  "description": "Static audit of app source against Apple HIG and accessibility rules: SwiftUI, UIKit, React, and 11 more frameworks.",
+  "type": "module",
+  "bin": {
+    "hig-doctor": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/raintree-technology/hig-doctor.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/raintree-technology/hig-doctor/tree/main/packages/cli#readme",
+  "bugs": {
+    "url": "https://github.com/raintree-technology/hig-doctor/issues"
+  },
+  "keywords": [
+    "apple",
+    "hig",
+    "human-interface-guidelines",
+    "audit",
+    "accessibility",
+    "swiftui",
+    "react",
+    "design-lint"
+  ],
+  "scripts": {
+    "build": "esbuild src/cli.ts --bundle --platform=node --target=node22 --format=esm --outfile=dist/index.js --alias:@raintree-technology/hig-doctor-core=../core/src/index.ts --external:typescript --banner:js=\"#!/usr/bin/env node\"",
+    "prepublishOnly": "bun run build",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "optionalDependencies": {
+    "typescript": "^5.9.3"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.3.3",
+    "@types/node": "^20",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.9.3"
+  }
+}
